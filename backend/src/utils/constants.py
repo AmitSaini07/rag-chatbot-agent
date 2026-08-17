@@ -12,12 +12,15 @@ LLM_PROVIDER_ANTHROPIC = "anthropic"
 LLM_PROVIDER_GEMINI = "gemini"
 SUPPORTED_LLM_PROVIDERS = (LLM_PROVIDER_OPENAI, LLM_PROVIDER_ANTHROPIC, LLM_PROVIDER_GEMINI)
 
-# Supported embedding providers.
-EMBEDDING_PROVIDER_HUGGINGFACE = "huggingface"
+# Supported embedding providers. API-key based only (no local/offline
+# inference) - keeps the dependency footprint small and matches the
+# API-key-only LLM providers above. If you need free/offline embeddings,
+# add "langchain-huggingface" + "sentence-transformers" back to
+# pyproject.toml and reintroduce a HUGGINGFACE branch in
+# core/vector_store.py's get_embeddings().
 EMBEDDING_PROVIDER_OPENAI = "openai"
 EMBEDDING_PROVIDER_GEMINI = "gemini"
 SUPPORTED_EMBEDDING_PROVIDERS = (
-    EMBEDDING_PROVIDER_HUGGINGFACE,
     EMBEDDING_PROVIDER_OPENAI,
     EMBEDDING_PROVIDER_GEMINI,
 )
@@ -29,7 +32,6 @@ DEFAULT_LLM_MODELS = {
     LLM_PROVIDER_GEMINI: "gemini-2.5-flash",
 }
 DEFAULT_EMBEDDING_MODELS = {
-    EMBEDDING_PROVIDER_HUGGINGFACE: "sentence-transformers/all-MiniLM-L6-v2",
     EMBEDDING_PROVIDER_OPENAI: "text-embedding-3-small",
     EMBEDDING_PROVIDER_GEMINI: "models/text-embedding-004",
 }

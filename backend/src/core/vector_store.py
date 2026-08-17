@@ -6,23 +6,14 @@ from qdrant_client import QdrantClient
 from qdrant_client.http import models as qmodels
 
 from src.utils.config import settings
-from src.utils.constants import (
-    EMBEDDING_PROVIDER_GEMINI,
-    EMBEDDING_PROVIDER_OPENAI,
-)
+from src.utils.constants import EMBEDDING_PROVIDER_GEMINI
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
 _SCROLL_PAGE_SIZE = 256
 
-
 def get_embeddings():
-    """Factory for the configured embeddings backend."""
-    if settings.EMBEDDING_PROVIDER == EMBEDDING_PROVIDER_OPENAI:
-        from langchain_openai import OpenAIEmbeddings
-
-        return OpenAIEmbeddings(model=settings.EMBEDDING_MODEL, api_key=settings.OPENAI_API_KEY)
 
     if settings.EMBEDDING_PROVIDER == EMBEDDING_PROVIDER_GEMINI:
         from langchain_google_genai import GoogleGenerativeAIEmbeddings
@@ -31,11 +22,10 @@ def get_embeddings():
             model=settings.EMBEDDING_MODEL, google_api_key=settings.GOOGLE_API_KEY
         )
 
-    # Default: local, free, no API key required.
-    from langchain_huggingface import HuggingFaceEmbeddings
+    # Default / EMBEDDING_PROVIDER_OPENAI.
+    from langchain_openai import OpenAIEmbeddings
 
-    return HuggingFaceEmbeddings(model_name=settings.EMBEDDING_MODEL)
-
+    return OpenAIEmbeddings(model=settings.EMBEDDING_MODEL, api_key=settings.OPENAI_API_KEY)
 
 def get_qdrant_client() -> QdrantClient:
     """
@@ -55,7 +45,6 @@ def get_qdrant_client() -> QdrantClient:
 
     logger.info("Using embedded, file-persisted Qdrant at path='%s'.", url)
     return QdrantClient(path=url)
-
 
 class SessionVectorStore:
     """Wraps a single Qdrant collection that belongs to one chat session."""
@@ -98,9 +87,7 @@ class SessionVectorStore:
             )
         self._collection_ready = True
 
-    # ------------------------------------------------------------------ #
     # Recovery / cleanup
-    # ------------------------------------------------------------------ #
     def load_from_remote(self) -> bool:
         """
         Rebuild this session's in-memory doc index by reading back whatever
@@ -140,9 +127,7 @@ class SessionVectorStore:
         if self.client.collection_exists(self.collection_name):
             self.client.delete_collection(self.collection_name)
 
-    # ------------------------------------------------------------------ #
     # Mutations
-    # ------------------------------------------------------------------ #
     def add_documents(self, chunks: list[Document]) -> None:
         if not chunks:
             return
@@ -182,9 +167,7 @@ class SessionVectorStore:
         )
         return True
 
-    # ------------------------------------------------------------------ #
     # Retrieval
-    # ------------------------------------------------------------------ #
     def similarity_search_with_score(
         self, query: str, k: int
     ) -> list[tuple[Document, float]]:

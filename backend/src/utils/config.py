@@ -9,7 +9,6 @@ from src.utils.constants import (
     DEFAULT_QDRANT_COLLECTION_PREFIX,
     DEFAULT_QDRANT_URL,
     EMBEDDING_PROVIDER_GEMINI,
-    EMBEDDING_PROVIDER_HUGGINGFACE,
     LLM_PROVIDER_GEMINI,
 )
 
@@ -35,11 +34,11 @@ class Settings:
     ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
     GOOGLE_API_KEY: str = os.getenv("GOOGLE_API_KEY", os.getenv("GEMINI_API_KEY", ""))
 
-    # ---- Embeddings provider: "gemini" | "openai" | "huggingface" (local/free)
+    # ---- Embeddings provider: "gemini" | "openai" (API-key based only) -----
     EMBEDDING_PROVIDER: str = os.getenv("EMBEDDING_PROVIDER", EMBEDDING_PROVIDER_GEMINI)
     EMBEDDING_MODEL: str = os.getenv(
         "EMBEDDING_MODEL",
-        DEFAULT_EMBEDDING_MODELS.get(EMBEDDING_PROVIDER, DEFAULT_EMBEDDING_MODELS[EMBEDDING_PROVIDER_HUGGINGFACE]),
+        DEFAULT_EMBEDDING_MODELS.get(EMBEDDING_PROVIDER, DEFAULT_EMBEDDING_MODELS[EMBEDDING_PROVIDER_GEMINI]),
     )
 
     # ---- Chunking -----------------------------------------------------------

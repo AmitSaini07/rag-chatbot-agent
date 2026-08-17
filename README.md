@@ -268,7 +268,7 @@ account is required.
 | `GOOGLE_API_KEY` | — | Required if `LLM_PROVIDER=gemini` or `EMBEDDING_PROVIDER=gemini` (also accepts `GEMINI_API_KEY`) |
 | `OPENAI_API_KEY` | — | Required if `LLM_PROVIDER=openai` or `EMBEDDING_PROVIDER=openai` |
 | `ANTHROPIC_API_KEY` | — | Required if `LLM_PROVIDER=anthropic` |
-| `EMBEDDING_PROVIDER` | `gemini` | `gemini`, `openai`, or `huggingface` (free, local, no key) |
+| `EMBEDDING_PROVIDER` | `gemini` | `gemini` or `openai` (both API-key based) |
 | `EMBEDDING_MODEL` | `models/text-embedding-004` | Embedding model name |
 | `QDRANT_URL` | `http://localhost:6333` | Server URL, `:memory:`, or a local path (see table above) |
 | `QDRANT_API_KEY` | — | Only needed for Qdrant Cloud / secured deployments |
@@ -281,9 +281,18 @@ account is required.
 | `MAX_FILE_SIZE_MB` | `25` | Per-file upload limit |
 | `LOG_LEVEL` | `INFO` | Logging verbosity (`DEBUG`, `INFO`, `WARNING`, ...) |
 
-> Want to run fully offline/free for embeddings? Set `EMBEDDING_PROVIDER=huggingface` — the
-> first request will download the `all-MiniLM-L6-v2` model (~90MB) locally.
-> You'll still need an LLM provider key for generation.
+> **API-key only, by design.** This project intentionally has no local/offline
+> embeddings option — `EMBEDDING_PROVIDER` supports `gemini` or `openai` only,
+> both calling out to the provider's embeddings API. This keeps the
+> dependency footprint (and `uv sync` time) small: earlier revisions also
+> supported a local `huggingface` embeddings provider via
+> `langchain-huggingface` + `sentence-transformers`, but that pulls in
+> `torch` (plus, on Linux, several NVIDIA CUDA wheels as transitive
+> dependencies) which alone can put `.venv` in the multi-GB range and make
+> `uv sync` take several minutes. If you need a free/offline embeddings
+> option, add those two packages back to `pyproject.toml` and reintroduce a
+> `EMBEDDING_PROVIDER_HUGGINGFACE` branch in `core/vector_store.py`'s
+> `get_embeddings()`.
 
 ---
 
