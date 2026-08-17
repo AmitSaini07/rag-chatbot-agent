@@ -1,0 +1,62 @@
+{
+  "name": "rag-chatbot-agnet",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+
+  // Match the folder name uv/the project expects so paths in the
+  // Dockerfile ("/workspaces/rag-chatbot-agnet") always line up, regardless of
+  // what the cloned repo folder happens to be named on the host.
+  "workspaceFolder": "/workspaces/rag-chatbot-agnet",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/rag-chatbot-agnet,type=bind,consistency=cached",
+
+  "remoteUser": "vscode",
+
+  // Keep a named volume for uv's download/build cache so repeated
+  // `uv sync` runs (including after a full rebuild) are fast, without
+  // ever caching stale *project* files themselves.
+  "mounts": [
+    "source=rag-chatbot-agnet-uv-cache,target=/home/vscode/.cache/uv,type=volume",
+    // Give the container READ-ONLY access to your HOST ssh keys, mounted
+    // at a separate path (not directly on ~/.ssh) so the container can
+    // never write into your real host .ssh folder. onCreateCommand below
+    // copies what's needed into the container's own writable ~/.ssh.
+    // Works on macOS/Linux (HOME) and Windows (USERPROFILE) — whichever
+    // variable is unset resolves to an empty string.
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/home/vscode/.ssh-host,type=bind,consistency=cached,readonly"
+  ],
+  "remoteEnv": {
+    "UV_CACHE_DIR": "/home/vscode/.cache/uv"
+  },
+
+  // Runs once when the container is first created AND every time it is
+  // rebuilt. `uv sync` creates the .venv if missing, resolves/writes
+  // uv.lock if missing or out of date, and installs every dependency
+  // (including the dev group) — so a fresh clone "just works".
+  "onCreateCommand": "uv sync --locked || uv sync; mkdir -p ~/.ssh && chmod 700 ~/.ssh && cp -r ~/.ssh-host/. ~/.ssh/ 2>/dev/null; chmod 600 ~/.ssh/id_* 2>/dev/null; chmod 644 ~/.ssh/*.pub 2>/dev/null; ssh-keyscan -H gitlab.com >> ~/.ssh/known_hosts 2>/dev/null",
+
+  // Runs every time the container starts (rebuild, restart, or
+  // reopening later) to catch any pyproject.toml changes made outside
+  // the container and keep the environment in sync.
+  "postStartCommand": "uv sync",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "tamasfe.even-better-toml"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/workspaces/rag-chatbot-agnet/.venv/bin/python",
+        "python.terminal.activateEnvironment": false,
+        "editor.formatOnSave": true,
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        }
+      }
+    }
+  }
+}
