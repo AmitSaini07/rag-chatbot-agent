@@ -24,5 +24,4 @@ qdrant_storage/
 Thumbs.db
 
 # IDE
-.vscode/
 .idea/

@@ -31,3 +31,8 @@ dependencies = [
     "docx2txt>=0.8,<0.9",
 ]
 
+[dependency-groups]
+dev = [
+    "debugpy>=1.8.21",
+]
+
