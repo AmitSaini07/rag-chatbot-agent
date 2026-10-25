@@ -1,27 +1,6 @@
-# Python
+.env
+.venv/
 __pycache__/
 *.pyc
-*.egg-info/
-
-# uv / venv
-.venv/
-venv/
-# uv.lock IS committed intentionally for reproducible builds - do not ignore it.
-
-# Env
-.env
-backend/.env
-.env.local
-
-# Storage / vector indices
-backend/storage/
-!backend/storage/.gitkeep
-qdrant_local/
-qdrant_storage/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# IDE
-.idea/
+.pytest_cache/
+dist/
